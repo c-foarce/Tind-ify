@@ -8,7 +8,9 @@ import api from './services/api';
 import CardSwiper from './components/CardSwiper/CardSwiper';
 import ExportPanel from './components/ExportPanel/ExportPanel';
 import TrackSourceSelector from './components/TrackSourceSelector/TrackSourceSelector';
+
 import HelpDialog from './components/dialogs/HelpDialog/HelpDialog';
+import SettingsDialog from './components/dialogs/SettingsDialog/SettingsDialog';
 import ClearQueueDialog from './components/dialogs/ClearQueueDialog/ClearQueueDialog';
 import ExportSuccessDialog from './components/dialogs/ExportSuccessDialog/ExportSuccessDialog';
 
@@ -28,6 +30,9 @@ function App() {
     return sessionStorage.getItem('tindify-help-dismissed') !== 'true';
   });
 
+  // Settings dialog
+  const [isSettingsDialogOpen, setIsSettingsDialogOpen] = useState(false);
+
   // Clear Dialog
   const [isClearQueueDialogOpen, setIsClearQueueDialogOpen] = useState(false);
 
@@ -36,6 +41,34 @@ function App() {
   const [trackSource, setTrackSource] = useState('albums');
   const [isSearchExpanded, setIsSearchExpanded] = useState(true);
   const [isSearching, setIsSearching] = useState(false);
+
+  // Application settings
+  const [settings, setSettings] = useState(() => {
+    const savedSettings = localStorage.getItem('tindify-settings');
+
+    if (savedSettings) {
+      try {
+        const parsedSettings = JSON.parse(savedSettings);
+
+        if (
+          parsedSettings &&
+          typeof parsedSettings === 'object' &&
+          !Array.isArray(parsedSettings)
+        ) {
+          return {
+            displayOldestFirst: parsedSettings.displayOldestFirst === true,
+            ...parsedSettings,
+          };
+        }
+      } catch {
+        // Use default settings if saved data is invalid.
+      }
+    }
+
+    return {
+      displayOldestFirst: false,
+    };
+  });
 
   // Track filtering and playlist queue
   const [activeTracks, setActiveTracks] = useState([]);
@@ -63,8 +96,18 @@ function App() {
   const filterSectionRef = useRef(null);
 
   const helpButtonRef = useRef(null);
+  const settingsButtonRef = useRef(null);
   const clearQueueButtonRef = useRef(null);
   const exportButtonRef = useRef(null);
+
+  // Apply the configured chronological order to a track array.
+  // Creates a reversed copy when oldest-first ordering is enabled,
+  // leaving the original API response untouched.
+  const applyTrackOrder = (tracks) => {
+    return settings.displayOldestFirst
+      ? [...tracks].reverse()
+      : tracks;
+  };
 
 
   useEffect(() => {
@@ -91,6 +134,11 @@ function App() {
     return () => clearTimeout(timeoutId);
   }, [activeTracks.length]);
 
+  // Save application settings whenever they change.
+  useEffect(() => {
+    localStorage.setItem('tindify-settings', JSON.stringify(settings));
+  }, [settings]);
+
   const handleLogin = () => {
     window.location.href = 'http://127.0.0.1:5000/api/login';
   };
@@ -98,6 +146,13 @@ function App() {
   const handleCloseHelp = () => {
     sessionStorage.setItem('tindify-help-dismissed', 'true');
     setIsHelpDialogOpen(false);
+  };
+
+  const handleSettingChange = (settingName, value) => {
+    setSettings((prev) => ({
+      ...prev,
+      [settingName]: value,
+    }));
   };
 
   const handleSearch = async (query) => {
@@ -123,7 +178,7 @@ function App() {
         `/album-tracks?id=${encodeURIComponent(albumId)}`
       );
 
-      setActiveTracks(response.data);
+      setActiveTracks(applyTrackOrder(response.data));
       setSearchResults([]);
       setIsSearchExpanded(false);
 
@@ -198,7 +253,7 @@ function App() {
         } else if (eventName === 'error') {
           throw new Error(data.error);
         } else if (eventName === 'complete') {
-          setActiveTracks(data.tracks);
+          setActiveTracks(applyTrackOrder(data.tracks));
 
           onProgress?.({
             completedPages:
@@ -318,7 +373,7 @@ function App() {
         } else if (eventName === 'error') {
           throw new Error(data.error);
         } else if (eventName === 'complete') {
-          setActiveTracks(data.tracks);
+          setActiveTracks(applyTrackOrder(data.tracks));
 
           // Show a full progress bar during the success pause.
           setLikedSongsProgress({
@@ -467,6 +522,15 @@ function App() {
           </button>
 
           <button
+            ref={settingsButtonRef}
+            type="button"
+            className={styles.helpButton}
+            onClick={() => setIsSettingsDialogOpen(true)}
+          >
+            ⚙ Settings
+          </button>
+
+          <button
             type="button"
             className={clsx(
               styles.connectionButton,
@@ -486,6 +550,15 @@ function App() {
         <HelpDialog
           onClose={handleCloseHelp}
           returnFocusRef={helpButtonRef}
+        />
+      )}
+
+      {isSettingsDialogOpen && (
+        <SettingsDialog
+          settings={settings}
+          onSettingChange={handleSettingChange}
+          onClose={() => setIsSettingsDialogOpen(false)}
+          returnFocusRef={settingsButtonRef}
         />
       )}
 
