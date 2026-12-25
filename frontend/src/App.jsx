@@ -56,8 +56,12 @@ function App() {
           !Array.isArray(parsedSettings)
         ) {
           return {
-            displayOldestFirst: parsedSettings.displayOldestFirst === true,
             ...parsedSettings,
+            displayOldestFirst: parsedSettings.displayOldestFirst === true,
+            cardPresentation:
+              parsedSettings.cardPresentation === 'stacked'
+                ? 'stacked'
+                : 'classic',
           };
         }
       } catch {
@@ -67,6 +71,7 @@ function App() {
 
     return {
       displayOldestFirst: false,
+      cardPresentation: 'classic',
     };
   });
 
@@ -681,6 +686,7 @@ function App() {
                 onDiscard={handleDiscardTrack}
                 onKeep={handleKeepTrack}
                 isExiting={activeTracks.length === 0}
+                cardPresentation={settings.cardPresentation}
               />
             </div>
           )}

@@ -9,6 +9,7 @@ function CardSwiper({
   onDiscard,
   onKeep,
   isExiting = false,
+  cardPresentation = 'classic',
 }) {
   const titleRef = useRef(null);
   const textRef = useRef(null);
@@ -20,6 +21,7 @@ function CardSwiper({
   const [previousTrack, setPreviousTrack] = useState(null);
 
   const currentTrack = tracks[0];
+  const upcomingTracks = tracks.slice(1, 4);
 
   // Retain the last track so it remains visible during the exit animation.
   useEffect(() => {
@@ -201,14 +203,36 @@ function CardSwiper({
   return (
     <div className={styles.card}>
       <div className={styles.cardContent}>
-        <img
-          src={displayedTrack.artwork}
-          alt={`${displayedTrack.title} album artwork`}
-          className={clsx(
-            styles.artwork,
-            isConfirmingDuplicate && styles.duplicateArtwork
-          )}
-        />
+        <div className={styles.artworkStack}>
+          {cardPresentation === 'stacked' &&
+            upcomingTracks
+              .map((track, index) => ({
+                track,
+                depth: index + 1,
+              }))
+              .reverse()
+              .map(({ track, depth }) => (
+                <div
+                  key={track.id || track.uri || `${track.title}-${depth}`}
+                  className={clsx(
+                    styles.previewCard,
+                    styles[`previewCard${depth}`]
+                  )}
+                  aria-hidden="true"
+                >
+                  <img src={track.artwork} alt="" />
+                </div>
+              ))}
+
+          <img
+            src={displayedTrack.artwork}
+            alt={`${displayedTrack.title} album artwork`}
+            className={clsx(
+              styles.artwork,
+              isConfirmingDuplicate && styles.duplicateArtwork
+            )}
+          />
+        </div>
 
         <h2
           ref={titleRef}

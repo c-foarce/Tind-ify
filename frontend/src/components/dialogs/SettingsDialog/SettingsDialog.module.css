@@ -3,6 +3,15 @@
   max-width: 28rem;
 }
 
+.settingsSection {
+  padding-top: var(--space-6);
+}
+
+.settingsSection + .settingsSection {
+  margin-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
 .settingsSection h3 {
   margin: 0 0 var(--space-3);
 }
@@ -10,20 +19,77 @@
 .settingOption {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: var(--space-3);
-  cursor: pointer;
+}
+
+.settingValue {
   font-weight: 500;
 }
 
-.settingOption input {
-  width: 1rem;
-  height: 1rem;
-  accent-color: var(--color-primary);
+/* Switch interaction area */
+.switch {
+  display: inline-flex;
+  flex-shrink: 0;
   cursor: pointer;
+}
+
+/* Hide native checkbox but retain keyboard functionality */
+.switch input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+/* Toggle track */
+.settingSwitch {
+  position: relative;
+  display: block;
+  width: 2.75rem;
+  height: 1.5rem;
+  background: var(--color-surface-hover);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+/* Toggle thumb */
+.settingSwitch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 1.125rem;
+  height: 1.125rem;
+  background: var(--color-text-muted);
+  border-radius: 50%;
+  transition:
+    transform var(--transition-fast),
+    background-color var(--transition-fast);
+}
+
+/* Enabled state */
+.switch input:checked + .settingSwitch {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.switch input:checked + .settingSwitch::after {
+  transform: translateX(1.25rem);
+  background: white;
+}
+
+/* Keyboard focus */
+.switch input:focus-visible + .settingSwitch {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
 }
 
 .settingDescription {
   margin: var(--space-2) 0 0;
   color: var(--color-text-muted);
-  font-size: 0.9rem;
+  font-size: var(--font-size-sm);
 }

@@ -19,24 +19,66 @@ function SettingsDialog({
       <section className={styles.settingsSection}>
         <h3>Track order</h3>
 
-        <label className={styles.settingOption}>
-          <input
-            type="checkbox"
-            checked={settings.displayOldestFirst}
-            onChange={(event) =>
-              onSettingChange(
-                'displayOldestFirst',
-                event.target.checked
-              )
-            }
-          />
+        <div className={styles.settingOption}>
+          <span className={styles.settingValue}>
+            Display tracks in chronological order
+          </span>
 
-          <span>Display oldest tracks first</span>
-        </label>
+          <label className={styles.switch}>
+            <input
+              type="checkbox"
+              checked={settings.displayOldestFirst}
+              onChange={(event) =>
+                onSettingChange(
+                  'displayOldestFirst',
+                  event.target.checked
+                )
+              }
+            />
+
+            <span className={styles.settingSwitch} />
+          </label>
+        </div>
 
         <p className={styles.settingDescription}>
-          When enabled, tracks will be displayed from oldest to newest
-          when loading an album, playlist, or your Liked Songs.
+          {settings.displayOldestFirst
+            ? 'Tracks will be displayed from oldest to newest when loading an album, playlist, or your Liked Songs.'
+            : 'Tracks will be displayed from newest to oldest when loading an album, playlist, or your Liked Songs.'}
+          {' '}</p>
+        <p className={styles.settingDescription}>
+          Changes apply the next time you load a collection.
+        </p>
+
+      </section>
+
+      <section className={styles.settingsSection}>
+        <h3>Card presentation</h3>
+
+        <div className={styles.settingOption}>
+          <span className={styles.settingValue}>
+            Use stacked card presentation
+          </span>
+
+          <label className={styles.switch}>
+            <input
+              type="checkbox"
+              checked={settings.cardPresentation === 'stacked'}
+              onChange={(event) =>
+                onSettingChange(
+                  'cardPresentation',
+                  event.target.checked ? 'stacked' : 'classic'
+                )
+              }
+            />
+
+            <span className={styles.settingSwitch} />
+          </label>
+        </div>
+
+        <p className={styles.settingDescription}>
+          {settings.cardPresentation === 'stacked'
+            ? 'Tracks are displayed as a layered stack of album artwork.'
+            : 'Tracks are displayed using the classic single-card layout.'}
         </p>
       </section>
     </Dialog>

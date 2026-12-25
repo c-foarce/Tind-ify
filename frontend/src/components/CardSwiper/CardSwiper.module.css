@@ -8,6 +8,8 @@
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
   color: var(--color-text);
+  position: relative;
+  z-index: 1;
 }
 
 .cardContent {
@@ -16,14 +18,63 @@
   padding: var(--space-4);
 }
 
-.artwork {
+/* Album artwork and upcoming record stack */
+.artworkStack {
+  position: relative;
   width: 100%;
   max-width: 280px;
   aspect-ratio: 1;
-  object-fit: cover;
   margin: 0 auto var(--space-4);
+}
+
+.artwork {
+  display: block;
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-overlay);
+}
+
+.previewCard {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.previewCard img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+
+/* Furthest upcoming record */
+.previewCard3 {
+  z-index: 1;
+  transform: translate(0px, -50px) scale(0.85);
+  opacity: 0.35;
+}
+
+/* Second upcoming record */
+.previewCard2 {
+  z-index: 2;
+  transform: translate(0px, -35px) scale(0.90);
+  opacity: 0.55;
+}
+
+/* Next upcoming record */
+.previewCard1 {
+  z-index: 3;
+  transform: translate(0px, -20px) scale(0.95);
+  opacity: 0.75;
 }
 
 .duplicateArtwork {
@@ -127,7 +178,7 @@
     padding: var(--space-2);
   }
 
-  .artwork {
+  .artworkStack {
     max-width: 220px;
   }
 
