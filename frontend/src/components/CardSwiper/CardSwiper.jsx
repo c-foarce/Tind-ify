@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import styles from './CardSwiper.module.css';
 import clsx from 'clsx';
 
+import AmbientGlow from '../AmbientGlow/AmbientGlow';
+
 function CardSwiper({
   tracks,
   playlistQueue,
@@ -10,6 +12,7 @@ function CardSwiper({
   onKeep,
   isExiting = false,
   cardPresentation = 'classic',
+  ambientGlowEnabled = true,
 }) {
   const titleRef = useRef(null);
   const textRef = useRef(null);
@@ -204,6 +207,17 @@ function CardSwiper({
     <div className={styles.card}>
       <div className={styles.cardContent}>
         <div className={styles.artworkStack}>
+          {ambientGlowEnabled && (
+            <AmbientGlow
+              artwork={displayedTrack.artwork}
+              trackKey={
+                displayedTrack.id ||
+                displayedTrack.uri ||
+                `${displayedTrack.title}-${displayedTrack.artwork}`
+              }
+            />
+          )}
+
           {cardPresentation === 'stacked' &&
             upcomingTracks
               .map((track, index) => ({

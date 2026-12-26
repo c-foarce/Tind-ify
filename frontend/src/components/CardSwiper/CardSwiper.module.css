@@ -27,6 +27,77 @@
   margin: 0 auto var(--space-4);
 }
 
+/*
+ * Ambient artwork glow
+ *
+ * These values control the appearance of the blurred album artwork
+ * behind the active card. They do not affect the artwork or card sizing.
+ *
+ * Tweakable properties:
+ *
+ * top / left:
+ *   Controls how far the glow extends beyond the artwork.
+ *   More negative values extend it further out.
+ *
+ * width / height:
+ *   Controls the overall size of the glow relative to the artwork.
+ *   Increase these to create a larger area of light.
+ *
+ * opacity:
+ *   Controls glow visibility / intensity.
+ *   0 = invisible, 1 = fully opaque.
+ *
+ * filter: blur():
+ *   Controls how soft and diffused the glow appears.
+ *   Higher values create a softer, more spread-out effect.
+ *
+ * filter: saturate():
+ *   Controls colour saturation.
+ *   Higher values produce more vivid colours.
+ *
+ * transform: scale():
+ *   Enlarges the glow independently of its layout dimensions.
+ *
+ * border-radius:
+ *   Keeps the glow's shape consistent with the album artwork.
+ *
+ * transition:
+ *   Controls how smoothly the glow fades between album artwork.
+ */
+.ambientGlow {
+  position: absolute;
+  top: -12%;
+  left: -12%;
+  z-index: 0;
+  width: 124%;
+  height: 124%;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  opacity: 0.65;
+  filter: blur(32px) saturate(1.35);
+  transform: scale(1.08);
+  pointer-events: none;
+  transition: opacity 600ms ease-in-out;
+}
+
+.ambientGlowIncoming {
+  opacity: 0;
+}
+
+.ambientGlowVisible {
+  opacity: 0.65;
+}
+
+.ambientGlowOutgoing {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambientGlow {
+    transition: none;
+  }
+}
+
 .artwork {
   display: block;
   position: relative;

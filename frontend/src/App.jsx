@@ -62,6 +62,7 @@ function App() {
               parsedSettings.cardPresentation === 'stacked'
                 ? 'stacked'
                 : 'classic',
+            ambientGlow: parsedSettings.ambientGlow !== false,
           };
         }
       } catch {
@@ -72,6 +73,7 @@ function App() {
     return {
       displayOldestFirst: false,
       cardPresentation: 'classic',
+      ambientGlow: true,
     };
   });
 
@@ -687,6 +689,7 @@ function App() {
                 onKeep={handleKeepTrack}
                 isExiting={activeTracks.length === 0}
                 cardPresentation={settings.cardPresentation}
+                ambientGlowEnabled={settings.ambientGlow}
               />
             </div>
           )}
